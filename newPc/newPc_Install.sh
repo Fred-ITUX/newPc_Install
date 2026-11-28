@@ -6,7 +6,7 @@ if [ "$EUID" -ne 0 ] || [ -z "${realUser:-}" ] || ! declare -F asUser >/dev/null
 fi
 
 
-start_time=$(date '+%d-%m-%Y___%H-%M-%S')
+start_time=$(date '+%Y_%m_%d-%H_%M_%S')
 
 StartDiskSpace=$(df -h)
 diskSpace_before=$(df -BG / | awk 'NR==2 {gsub("G","",$4); print $4}')
@@ -527,7 +527,7 @@ kindLogger "\n\nFrom now on the script is automatic.\n > To monitor the status c
     echo "${summary[@]}"
 
 
-	end_time=$(date '+%d-%m-%Y___%H-%M-%S')
+	end_time=$(date '+%Y_%m_%d-%H_%M_%S')
 	
 
 	EndDiskSpace=$(df -h)
