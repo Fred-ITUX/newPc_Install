@@ -491,6 +491,20 @@ nemoSetup(){
     asUser xdg-mime default nemo.desktop inode/directory || sysLogger e "Could not set nemo as the default file manager"
 
 
+
+    #### Nemo "Open in Terminal" reads the Cinnamon default terminal; a program that doesn't exist there
+    #### (it was 'velocitty') makes it silently do nothing. Konsole comes from newPc_Install.sh
+    if ! command -v konsole >/dev/null; then
+        sysLogger e "konsole is not installed (packages belong in newPc_Install.sh): Nemo terminal not set"
+    elif [ "$(asUser gsettings get org.cinnamon.desktop.default-applications.terminal exec)" == "'konsole'" ]; then
+        sysLogger i "Nemo terminal is already konsole"
+    else
+        asUser gsettings set org.cinnamon.desktop.default-applications.terminal exec konsole || sysLogger e "Could not set konsole as the Nemo terminal"
+    fi
+
+
+
+
     local actionExtract=(
         "[Nemo Action]"
         "Active=true"
