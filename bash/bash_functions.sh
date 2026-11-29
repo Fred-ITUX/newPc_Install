@@ -690,7 +690,7 @@ latexUPD(){
 ##################################################
 
 minecraft(){
-    local mcFolder="/media/federico/SSD1TB/minecraft"
+    local mcFolder="/media/"$USER"/SSD1TB/minecraft"
     
     if [ ! -f "$mcFolder/launcher/TLauncher.jar" ]; then sysLogger e "TLauncher.jar not found"; return 1; fi
 
