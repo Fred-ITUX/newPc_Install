@@ -50,14 +50,22 @@ shutdown_routine(){
     sleep 1s
 
     if [ "$pc" == "$hostMain" ]; then
-        local kdenBkpDir="$HOME/Videos/Edit/Kden/kdenFiles/data/kdenlive/.backup" #### rm kden bkp to avoid stacking
 
         #### Turn off the monitors
         #### 01 -- On   |   05 -- Off   |   04 -- Standby / Sleep
         #### ddcutil --sn "3CM3131PVV"      setvcp d6 04
-        ddcutil --sn "H4ZN504596"      setvcp d6 04
+        # ddcutil --sn "H4ZN504596"      setvcp d6 04
+        
 
-        if [ -d "$kdenBkpDir" ]; then rm -rf "$kdenBkpDir"; fi; fi
+        #### KDE-ONLY -- Display power management (wayland only)
+        kscreen-doctor --dpms off #### on / off
+
+
+        #### Remove kden bkp to avoid stacking
+        # local kdenBkpDir="$HOME/Videos/Edit/Kden/kdenFiles/data/kdenlive/.backup" 
+        # if [ -d "$kdenBkpDir" ]; then 
+        #     rm -rf "$kdenBkpDir"; fi
+    fi
 }
 
 shutdownBlockers(){

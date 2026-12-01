@@ -4,8 +4,6 @@
 ![Distro](https://img.shields.io/badge/distro-Fedora%2045-51A2DA?logo=fedora&logoColor=white)
 ![Desktop](https://img.shields.io/badge/desktop-KDE%20Plasma-1D99F3?logo=kde&logoColor=white)
 
-**Date**: 2026_11_28
-
 Turns a fresh Fedora KDE install into the full desktop in two runs: packages first, then scripts, bash modules, services and theme.
 
 > 🐧 Looking for the old Linux Mint 22.1 / GNOME version? It is frozen under the tag

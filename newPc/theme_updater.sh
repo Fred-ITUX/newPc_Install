@@ -201,7 +201,7 @@ panelsSetup(){
     ####    > created once per screen, reused on later runs
     local mainScreen screenNames topHeight=30 bottomHeight=58 topScript bottomScript app launchers=""
     #### Pinned apps, left to right (desktop file ids, checked in /usr/share/applications and the Flatpak exports)
-    local pinnedApps=("org.kde.kwrite.desktop" "com.vscodium.codium.desktop" "nemo.desktop" "com.brave.Browser.desktop" "com.google.Chrome.desktop" "org.kde.konsole.desktop" "org.pulseaudio.pavucontrol.desktop")
+    local pinnedApps=("org.kde.kwrite.desktop" "com.vscodium.codium.desktop" "nemo.desktop" "com.brave.Browser.desktop" "com.google.Chrome.desktop" "org.kde.konsole.desktop" )
 
     mainScreen=$(panelMainScreen) || { sysLogger e "Main screen not found"; return 1; }
     screenNames=$(panelKscreen | jq -c '[.outputs[] | select(.enabled) | .name]') || { sysLogger e "Screens not found"; return 1; }

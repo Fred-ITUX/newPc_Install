@@ -306,11 +306,11 @@ KDE_global_settings(){
     asUser kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Window One Desktop to the Left"  "Shift+Alt+Left,Meta+Ctrl+Shift+Left,Window One Desktop to the Left"
     asUser kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Window One Desktop to the Right" "Shift+Alt+Right,Meta+Ctrl+Shift+Right,Window One Desktop to the Right"
 
-    #### Meta+H minimizes the focused window (checked: Meta+H is free in kglobalshortcutsrc)
-    ####    > KWin's "Window Minimize" already has Meta+PgDown: both keys are kept, tab separated
-    ####    > value format "active keys,default key,friendly name"; applies at the next login (not verified live)
-    sysLogger i "Shortcut Meta+H: minimize the focused window"
-    asUser kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Window Minimize" $'Meta+H\tMeta+PgDown,Meta+PgDown,Minimize Window' || { sysLogger e "Minimize shortcut not written"; return 1; }
+    # #### Meta+H minimizes the focused window (checked: Meta+H is free in kglobalshortcutsrc)
+    # ####    > KWin's "Window Minimize" already has Meta+PgDown: both keys are kept, tab separated
+    # ####    > value format "active keys,default key,friendly name"; applies at the next login (not verified live)
+    # sysLogger i "Shortcut Meta+H: minimize the focused window"
+    # asUser kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Window Minimize" $'Meta+H\tMeta+PgDown,Meta+PgDown,Minimize Window' || { sysLogger e "Minimize shortcut not written"; }
 
 
     #### Meta+T opens Konsole (it was KWin's "Edit Tiles", removed on purpose; Konsole keeps its own default Ctrl+Alt+T)
@@ -318,8 +318,8 @@ KDE_global_settings(){
     ####    > Plasma launches apps through their .desktop file via the [services] group in kglobalshortcutsrc (key _launch); several keys are tab separated
     ####    > applies at the next login, as the other global shortcuts (not verified live)
     sysLogger i "Shortcut Meta+T: Konsole (Edit Tiles unbound)"
-    asUser kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Edit Tiles" "none,Meta+T,Toggle Tiles Editor" || { sysLogger e "Edit Tiles not unbound"; return 1; }
-    asUser kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.konsole.desktop --key _launch $'Meta+T\tCtrl+Alt+T' || { sysLogger e "Konsole shortcut not written"; return 1; }
+    asUser kwriteconfig6 --file kglobalshortcutsrc --group kwin --key "Edit Tiles" "none,Meta+T,Toggle Tiles Editor" || { sysLogger e "Edit Tiles not unbound";  }
+    asUser kwriteconfig6 --file kglobalshortcutsrc --group services --group org.kde.konsole.desktop --key _launch $'Meta+T\tCtrl+Alt+T' || { sysLogger e "Konsole shortcut not written"; }
 
 
     #### Shortcut: Super+N opens the file manager (Nemo)
@@ -729,6 +729,7 @@ flatpakOverrides(){
         --filesystem="$userHome/.claude.json" \
         --filesystem="$userHome/Nextcloud" \
         --filesystem="$userHome/Github" \
+        --filesystem="$userHome/.local/share/Trash" \
         --nofilesystem=xdg-run/gnupg \
         --disallow=devel \
         --nosocket=ssh-auth --nosocket=gpg-agent --nosocket=cups \
