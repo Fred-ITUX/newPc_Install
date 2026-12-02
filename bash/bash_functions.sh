@@ -57,9 +57,17 @@ shutdown_routine(){
         # ddcutil --sn "H4ZN504596"      setvcp d6 04
         
 
-        #### KDE-ONLY -- Display power management (wayland only)
-        kscreen-doctor --dpms off #### on / off
+        _monitorsOff(){
+            #### KDE-ONLY -- Display power management (wayland only)
+            local i
+            for i in {1..5}; do
+                # echo "i $i"
+                kscreen-doctor --dpms off #### on / off
+                sleep 1
+            done
+        }
 
+        _monitorsOff &
 
         #### Remove kden bkp to avoid stacking
         # local kdenBkpDir="$HOME/Videos/Edit/Kden/kdenFiles/data/kdenlive/.backup" 

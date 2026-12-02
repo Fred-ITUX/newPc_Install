@@ -589,6 +589,8 @@ commandCheck(){
     
     if ! command -v "$cmd" > /dev/null ; then 
         sysLogger e ""$cmd" command not found"; return 1
+    else
+        sysLogger DEBUG ""$cmd" command found"
     fi
 }
 
@@ -735,6 +737,29 @@ isLinePresent(){
         *) echo "Invalid position: "$position" (use whole/start/end/any)"; return 2 ;;
     esac
 }
+
+
+_termEmu(){
+    local dir="${1:-}"
+
+    commandCheck konsole || return 1
+
+    if [ -d "$dir" ]; then
+        konsole --workdir "$dir" &        
+    else
+        konsole &
+    fi
+
+}
+
+
+_textEd(){
+    local args=("$@")
+
+    commandCheck kwrite || return 1
+    kwrite "${args[@]}" &
+}
+
 
 
 ################################################################################################
