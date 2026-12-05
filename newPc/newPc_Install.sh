@@ -273,6 +273,9 @@ kindLogger "\n\nFrom now on the script is automatic.\n > To monitor the status c
         nmap                                    #### Network scanner
         inotify-tools                           #### Event driven file monitor
 		make									#### Used to build custom kwidgets
+		pkgconf-pkg-config
+		gcc
+		python3-devel
 
 		#### Utilities
 		flatpak
@@ -339,6 +342,10 @@ kindLogger "\n\nFrom now on the script is automatic.\n > To monitor the status c
 	else
 		sudo dnf install -y ffmpeg --allowerasing || { kindLogger "[FAILED]: ffmpeg install\n" ; ffmpegFailures=1; }
 	fi
+
+	#### Headers for the RPM Fusion ffmpeg, only needed to build PyAV (av) from source when no wheel exists.
+	#### Not ffmpeg-free-devel: it conflicts with the full ffmpeg-libs installed above
+	sudo dnf install -y ffmpeg-devel || { kindLogger "[FAILED]: ffmpeg-devel install\n" ; ffmpegFailures=1; }
 
 
 	kindLogger "Engaging installLoop: dnf"
