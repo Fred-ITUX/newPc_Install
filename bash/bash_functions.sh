@@ -51,22 +51,17 @@ shutdown_routine(){
 
     if [ "$pc" == "$hostMain" ]; then
 
-        #### Turn off the monitors
-        #### 01 -- On   |   05 -- Off   |   04 -- Standby / Sleep
-        #### ddcutil --sn "3CM3131PVV"      setvcp d6 04
-        # ddcutil --sn "H4ZN504596"      setvcp d6 04
-        
-
-        _monitorsOff(){
-            #### KDE-ONLY -- Display power management (wayland only)
+         _monitorsOff(){
             local i
-            for i in {1..5}; do
-                # echo "i $i"
-                kscreen-doctor --dpms off #### on / off
+
+            for i in {1..3}; do
+                #### Turn off `H4ZN504596` Samsung monitor with private version of ddcutil
+                ddcutil22 --sn "H4ZN504596" setvcp d6 04
                 sleep 1
             done
+        
         }
-
+        
         _monitorsOff &
 
         #### Remove kden bkp to avoid stacking
@@ -917,3 +912,53 @@ jsPolicyChromium(){
 ##################################################
 
 
+installDdcutil22(){
+    #### Private ddcutil 2.2.1 -- locked version for compatibility with `H4ZN504596` Samsung monitor  
+    #### (the system keeps 3.0.2, which hides the DDC bus /dev/i2c-3)
+    local dest="$HOME/.ddcutil_2.2" version="2.2.1-4.fc45.x86_64" tmp rpm dnfOut
+
+    if [ -x "$dest/bin/ddcutil" ]; then sysLogger w "ddcutil 2.2 already in $dest"; return 0; fi
+
+    sysLogger i "Downloading ddcutil"
+
+    tmp=$(mktemp -d) || return 1
+    #### dnf writes its progress to stderr: keep it only when the download fails
+    if ! dnfOut=$(dnf download --destdir "$tmp" "ddcutil-$version" "libddcutil-$version" 2>&1); then
+        sysLogger e "dnf download failed: $dnfOut"; rm -rf "$tmp"; return 1
+    fi
+
+    mkdir -p "$dest/bin" || { rm -rf "$tmp"; return 1; }
+    for rpm in "$tmp"/*.rpm; do
+        if ! rpm -K "$rpm" | grep -q "signatures OK"; then
+            sysLogger e "Signature check failed: $rpm"; rm -rf "$tmp"; return 1
+        fi
+        ( cd "$dest" && rpm2cpio "$rpm" | cpio -idm 2> /dev/null )
+    done
+    rm -rf "$tmp"
+
+    ### Launcher: points the private binary at its own libddcutil
+    printf '#!/bin/bash\nLD_LIBRARY_PATH="%s/usr/lib64" exec "%s/usr/bin/ddcutil" "$@"\n' "$dest" "$dest" > "$dest/bin/ddcutil"
+    chmod +x "$dest/bin/ddcutil"
+
+    sysLogger i "Download complete"
+    "$dest/bin/ddcutil" --version | head -1
+}
+
+
+#### ddcutil22 <ddcutil options>: runs the private ddcutil 2.2.1 installed by installDdcutil22, all arguments are passed through
+ddcutil22(){
+    #### Wrapper for private install of ddcutil 2.2
+
+    #### Power mode: ddcutil22 --sn "H4ZN504596" setvcp d6 <value>
+    #### 01 -- On   |   04 -- Off / Standby (wakes with 01)   |   05 -- Power off (hard, untested)
+    local bin="$HOME/.ddcutil_2.2/bin/ddcutil"
+
+    if [ ! -x "$bin" ]; then sysLogger e "ddcutil 2.2 not installed, run installDdcutil22"; return 1; fi
+    
+    if [ "$#" -eq 0 ]; then echo "Usage: ddcutil22 <options>"; return 1 ; fi
+
+    "$bin" "$@"
+}
+
+
+##################################################
