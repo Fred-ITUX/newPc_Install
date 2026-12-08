@@ -40,6 +40,26 @@ bashUpd(){
 ##################################################
 
 shutdown_routine(){
+
+    if [ "$pc" == "$hostMain" ]; then
+
+        _monitorsOff(){
+            local i
+
+            for i in {1..5}; do
+                #### Turn off `H4ZN504596` Samsung monitor with private version of ddcutil
+                ddcutil22 --sn "H4ZN504596" setvcp d6 04
+                sleep 1
+            done
+        }
+        
+        _monitorsOff & 
+
+        #### Remove kden bkp to avoid stacking
+        # local kdenBkpDir="$HOME/Videos/Edit/Kden/kdenFiles/data/kdenlive/.backup" 
+        # if [ -d "$kdenBkpDir" ]; then rm -rf "$kdenBkpDir"; fi
+    fi
+
     "$LXscripts/Shortcuts/night_light.sh" off
 
     echo "$(date +"%Y-%m-%d");$(uptimeHMS)" >> "$PYscripts/UptimePlot/"$(date +%Y)"_uptime.csv"
@@ -47,28 +67,8 @@ shutdown_routine(){
     if [ -f "$HOME/.bash_history" ]; then rm "$HOME/.bash_history"; fi
     killp "15" "brave" &
     killp "15" "chrome" &
-    sleep 1s
+    sleep 1
 
-    if [ "$pc" == "$hostMain" ]; then
-
-         _monitorsOff(){
-            local i
-
-            for i in {1..3}; do
-                #### Turn off `H4ZN504596` Samsung monitor with private version of ddcutil
-                ddcutil22 --sn "H4ZN504596" setvcp d6 04
-                sleep 1
-            done
-        
-        }
-        
-        _monitorsOff &
-
-        #### Remove kden bkp to avoid stacking
-        # local kdenBkpDir="$HOME/Videos/Edit/Kden/kdenFiles/data/kdenlive/.backup" 
-        # if [ -d "$kdenBkpDir" ]; then 
-        #     rm -rf "$kdenBkpDir"; fi
-    fi
 }
 
 shutdownBlockers(){
