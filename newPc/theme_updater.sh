@@ -191,7 +191,7 @@ panelEval(){
 
 
 panelsSetup(){
-    #### TOP panel on the main screen: executor left | spacer | CLOCK | spacer | executor right | tray | show desktop
+    #### TOP panel on the main screen: panel-exec left | spacer | CLOCK | spacer | panel-exec right | tray | show desktop
     ####    > the two flexible spacers share the free space, so the clock is centered when both sides take about the same width
     ####    > launcher, taskbar and separator live in the bottom docks; the Virtual Desktops widget (pager) is removed everywhere
     #### BOTTOM docks, one per screen (both screens at all times): launcher with the Fedora logo + taskbar with the pinned apps and every desktop's windows
@@ -202,6 +202,21 @@ panelsSetup(){
     local mainScreen screenNames topHeight=30 bottomHeight=58 topScript bottomScript app launchers=""
     #### Pinned apps, left to right (desktop file ids, checked in /usr/share/applications and the Flatpak exports)
     local pinnedApps=("org.kde.kwrite.desktop" "com.vscodium.codium.desktop" "nemo.desktop" "com.brave.Browser.desktop" "com.google.Chrome.desktop" "org.kde.konsole.desktop" )
+    local panelExecLocal="$userHome/Nextcloud/Linux/scripts/KDE_widgets/panel-exec/local.sh"
+
+    #### Panel Exec widgets (left_idx.sh / right_idx.sh): installed and added BEFORE the top panel script, which only orders them
+    ####    > local.sh is safe on every run: install.sh upgrades an existing package and skips a widget that already runs the same command
+    ####    > a failure only leaves the panel-exec widgets out of the top bar, so warn and keep setting up the rest of the panels
+    if ! command -v kpackagetool6 > /dev/null 2>&1; then
+        sysLogger e "kpackagetool6 is not installed (packages go in newPc_Install.sh)"; return 1
+    fi
+    if [ ! -f "$panelExecLocal" ]; then
+        sysLogger w "Panel Exec widgets not installed: $panelExecLocal not found"
+    elif ! asUser bash "$panelExecLocal" > /dev/null; then
+        sysLogger w "Panel Exec widgets not installed or not added (plasmashell not reachable?): re-run $panelExecLocal from a Plasma session"
+    else
+        sysLogger i "Panel Exec widgets installed and added to the top panel"
+    fi
 
     mainScreen=$(panelMainScreen) || { sysLogger e "Main screen not found"; return 1; }
     screenNames=$(panelKscreen | jq -c '[.outputs[] | select(.enabled) | .name]') || { sysLogger e "Screens not found"; return 1; }
@@ -222,7 +237,7 @@ t.height = $topHeight;
 for (const p of panels()) { for (const w of p.widgets()) { if (w.type === "org.kde.plasma.pager") { w.remove(); } } }
 for (const w of t.widgets()) { if (["org.kde.plasma.kickoff", "org.kde.plasma.icontasks", "org.kde.plasma.marginsseparator"].includes(w.type)) { w.remove(); } }
 function byType(ty) { return t.widgets().filter(w => w.type === ty); }
-function byCmd(name) { return t.widgets().filter(w => { if (w.type !== "local.executor") { return false; } w.currentConfigGroup = ["General"]; return String(w.readConfig("command")).indexOf(name) >= 0; }); }
+function byCmd(name) { return t.widgets().filter(w => { if (w.type !== "com.github.fred-itux.panel-exec") { return false; } w.currentConfigGroup = ["General"]; return String(w.readConfig("command")).indexOf(name) >= 0; }); }
 while (byType("org.kde.plasma.panelspacer").length < 2) { t.addWidget("org.kde.plasma.panelspacer"); }
 const spacers = byType("org.kde.plasma.panelspacer");
 const order = [].concat(byCmd("left_idx.sh"), [spacers[0]], byType("org.kde.plasma.digitalclock"), [spacers[1]], byCmd("right_idx.sh"), byType("org.kde.plasma.systemtray"), byType("org.kde.plasma.showdesktop"));
@@ -326,7 +341,7 @@ panelDodgeSetup(){
 
 
 commandMenuSetup(){
-    #### Shortcuts menu in the top bar (replaces the GNOME Custom Command List): the "Command Menu" Plasma 6 widget, right after the RIGHT executor (before the tray)
+    #### Shortcuts menu in the top bar (replaces the GNOME Custom Command List): the "Command Menu" Plasma 6 widget, right after the RIGHT panel-exec (before the tray)
     ####    > repo cloned next to the other repos in ~/Github, installed for the user with its own install.sh (plugin id com.github.tesla.plasmacommandmenu)
     ####    > the menu is ~/.commands.json, a copy of Shortcuts/commands.json (single source of truth); the widget re-reads it every time the menu opens
     ####    > replaces the Quick Launch attempt: its widget and its hidden shortcut-N.desktop launchers are removed
@@ -358,7 +373,7 @@ const t = panels().find(p => p.location === "top");
 for (const w of t.widgets()) { if (w.type === "org.kde.plasma.quicklaunch") { w.remove(); } }
 let m = t.widgets().find(w => w.type === "com.github.tesla.plasmacommandmenu");
 if (!m) { m = t.addWidget("com.github.tesla.plasmacommandmenu"); }
-const right = t.widgets().find(w => { if (w.type !== "local.executor") { return false; } w.currentConfigGroup = ["General"]; return String(w.readConfig("command")).indexOf("right_idx.sh") >= 0; });
+const right = t.widgets().find(w => { if (w.type !== "com.github.fred-itux.panel-exec") { return false; } w.currentConfigGroup = ["General"]; return String(w.readConfig("command")).indexOf("right_idx.sh") >= 0; });
 if (right) { m.index = right.index + 1; }
 EOF
 
