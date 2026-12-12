@@ -40,6 +40,41 @@ repoPushLog="$LXlogs/startup_repo_push.log"
 
 
 ################################################################################################
+####                                Hardware
+
+#### Get display info `ddcutil detect`
+#### --sn -- uses `Serial number:`
+
+
+#### Samsung
+monitor00="H4ZN504596"
+
+#### HP
+monitor01="3CM3131PVV"
+
+_monitorBus(){
+    #### _monitorBus <edid serial>: prints the i2c bus number of the monitor with that EDID serial
+    #### The bus number can change between boots, so it is read from sysfs: connector EDID -> ddc symlink -> i2c-N
+    local serial="${1:-}" c d
+
+    if [ -z "$serial" ]; then
+        echo "Usage: _monitorBus <serial number>"
+        return 1
+    fi
+
+    for c in /sys/class/drm/card*-*; do
+        if [ -r "$c/edid" ] && grep -aq "$serial" "$c/edid"; then
+            d="$(readlink -f "$c/ddc")"
+            echo "${d##*/i2c-}"
+            return 0
+        fi
+    done
+
+    return 1
+}
+
+
+
 ####                            Bluetooth devices
 
 #### Controller-independent Bluetooth helpers: they find the dongle a device is connected through,
@@ -143,6 +178,10 @@ ps5Controller="24:A6:FA:8B:8A:B9"
 ################################################################################################
 
 
+
+
+
+
 # userCheck(){
 #     local host="$HOSTNAME"
 #     hostMain="fred"
@@ -201,6 +240,46 @@ get_file_date(){ date "+%Y_%m_%d-%H_%M_%S" ; }    #### python %Y-%m-%d_%H-%M-%S
 
 
 get_logger_date(){ date "+%Y-%m-%d %H:%M:%S" ; } #### date "+%F %T"
+
+
+get_de(){
+
+    _systemVar(){
+        local raw_de="${XDG_CURRENT_DESKTOP:-${XDG_SESSION_DESKTOP:-$DESKTOP_SESSION}}"
+        
+        raw_de="${raw_de,,}" #### lowercase                      
+
+
+        case "$raw_de" in
+            *kde*|*plasma*)  echo "kde" ;;
+            *gnome*)         echo "gnome" ;;
+            *mate*)          echo "mate" ;;
+            *xfce*)          echo "xfce" ;;
+            *cinnamon*)      echo "cinnamon" ;;
+            *)               echo ""; return 1 ;;
+        esac
+    }
+
+    local DE=$( _systemVar )
+
+
+    if [ -z "$DE" ]; then
+    
+    sysLogger w "DE reported is empty, trying with loginctl"
+
+    DE=$( loginctl show-session "$(loginctl | awk '/'"$USER"'/ {print $1; exit}')" -p Desktop --value )
+    
+        if [ -z "$DE" ]; then
+            sysLogger e "Failed to get DE"
+            return 1
+        else
+            sysLogger i "DE reported from loginctl is "$DE""
+        fi
+
+    else
+        echo "$DE"
+    fi
+}
 
 
 check_day_type(){

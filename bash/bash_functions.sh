@@ -43,21 +43,18 @@ shutdown_routine(){
 
     if [ "$pc" == "$hostMain" ]; then
 
-        _monitorsOff(){
-            local i
+        _monitorOff(){
+            local monitor="${1:-}"
+            local bus
 
-            for i in {1..5}; do
-                #### Turn off `H4ZN504596` Samsung monitor with private version of ddcutil
-                ddcutil22 --sn "H4ZN504596" setvcp d6 04
-                sleep 1
-            done
+            #### --sn runs a full display detect first and fails intermittently with "Display not found" (nothing is sent), --bus skips it
+            bus="$(_monitorBus "$monitor")" || { sysLogger e "Monitor $monitor: i2c bus not found, nothing sent" >&2; return 1; }
+
+            ddcutil22 --bus "$bus" setvcp d6 04 || { sysLogger e "Failed to turn off monitor "$monitor"" ; return 1; }
         }
         
-        _monitorsOff & 
+        _monitorOff "$monitor00" || { sysLogger e "Monitor shutdown failed" ; return 1; }
 
-        #### Remove kden bkp to avoid stacking
-        # local kdenBkpDir="$HOME/Videos/Edit/Kden/kdenFiles/data/kdenlive/.backup" 
-        # if [ -d "$kdenBkpDir" ]; then rm -rf "$kdenBkpDir"; fi
     fi
 
     "$LXscripts/Shortcuts/night_light.sh" off
@@ -68,8 +65,8 @@ shutdown_routine(){
     killp "15" "brave" &
     killp "15" "chrome" &
     sleep 1
-
 }
+
 
 shutdownBlockers(){
     #### Prints every app holding a "block" inhibitor on shutdown/reboot; empty = free to go
